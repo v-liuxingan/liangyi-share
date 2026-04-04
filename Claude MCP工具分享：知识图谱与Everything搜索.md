@@ -22,6 +22,8 @@
 | uv / uvx | Python 包管理器 | 用于 Everything Search |
 | Everything | 已安装并运行 | Windows 文件索引工具 |
 
+> ⚠️ **重要提示**：安装 MCP 工具只是第一步，**必须配置 CLAUDE.md** 才能让 Claude 自动调用这些工具！详见第四章。
+
 ### 1.2 下载 Everything SDK
 
 Everything Search MCP 需要 Everything SDK 的 DLL 文件：
@@ -85,9 +87,17 @@ MCP 配置文件位置：
 | `args` | 包名 `mcp-server-everything-search` |
 | `EVERYTHING_SDK_PATH` | Everything SDK DLL 文件路径 |
 
-### 2.4 重启 Claude
+### 2.4 重启并验证
 
 配置完成后，重启 Claude Code 或 Claude Desktop 使配置生效。
+
+**验证 MCP 工具是否加载成功：**
+
+1. 启动 Claude 后，观察启动日志是否显示 MCP 服务器连接成功
+2. 在对话中询问 Claude：「你现在有哪些 MCP 工具可用？」
+3. 如果配置正确，Claude 会列出 `Knowledge Graph Memory` 和 `everything-search` 相关工具
+
+> ⚠️ **注意**：此时 Claude 只知道有这些工具，但不会主动使用。必须配置 CLAUDE.md 添加指令，详见第四章。
 
 ---
 
@@ -214,18 +224,33 @@ Claude 搜索语法：ext:java !node_modules
 
 ---
 
-## 四、进阶配置
+## 四、关键步骤：配置 CLAUDE.md 自动化指令
 
-### 4.1 CLAUDE.md 自动化指令
+> ⚠️ **重要**：仅仅安装 MCP 工具是不够的！Claude 不会自动调用这些工具，必须在 CLAUDE.md 中添加明确的指令告诉 Claude 如何使用它们。
 
-在项目根目录或用户目录创建 `CLAUDE.md`，让 Claude 自动使用这些能力：
+### 4.1 为什么需要 CLAUDE.md？
+
+MCP 工具只是给 Claude 提供了能力，但 Claude 不知道**什么时候**、**如何**使用这些能力。通过 CLAUDE.md 可以：
+
+1. **定义触发规则**：什么情况下 Claude 应该调用记忆工具
+2. **规范调用流程**：按照什么步骤执行记忆操作
+3. **指定工具优先级**：文件搜索时优先使用 Everything
+
+### 4.2 CLAUDE.md 配置位置
+
+| 位置 | 作用范围 | 路径示例 |
+|------|----------|----------|
+| 用户全局目录 | 所有项目 | `C:\Users\<用户名>\.claude\CLAUDE.md` |
+| 项目根目录 | 当前项目 | `E:\project\.claude\CLAUDE.md` |
+
+### 4.3 完整 CLAUDE.md 配置示例
 
 ```markdown
 # Claude 指令
 
 每次交互遵循以下步骤，以使用长期记忆功能：
 
-1. **用户识别**：假设与 [用户名] 交互，未识别则主动识别
+1. **用户识别**：假设与 柳性安 交互，未识别则主动识别
 
 2. **记忆检索**：对话开始时说"正在回忆..."，使用 search_nodes 检索相关信息
 
@@ -238,12 +263,41 @@ Claude 搜索语法：ext:java !node_modules
 
 ## 本地文件搜索最佳实践
 
-- **优先使用 everything-search**（MCP工具）
+- **优先使用 everything-search**（MCP工具：mcp__everything-search__search）
 - 原因：Everything 已对全机文件建立索引，查询效率极高
 - 相比 Glob、Grep、find 等传统工具更快
+- 支持通配符、正则表达式、布尔运算符等高级搜索语法
 ```
 
-### 4.2 多项目管理
+### 4.4 指令详解
+
+#### 记忆系统指令
+
+| 步骤 | 指令内容 | 目的 |
+|------|----------|------|
+| 用户识别 | 假设与 [用户名] 交互 | 建立用户上下文，便于关联记忆 |
+| 记忆检索 | 说"正在回忆..." + search_nodes | 让用户感知 Claude 正在查询历史记忆 |
+| 记忆收集 | 关注用户信息 | 明确哪些信息值得记录 |
+| 记忆更新 | create_entities/relations/observations | 将新信息持久化到知识图谱 |
+
+#### 文件搜索指令
+
+| 指令 | 说明 |
+|------|------|
+| 优先使用 everything-search | 明确工具优先级 |
+| 说明工具名称 | `mcp__everything-search__search` 是实际的工具调用名 |
+| 对比传统工具 | 让 Claude 理解为什么优先选择 Everything |
+
+### 4.5 效果对比
+
+| 场景 | 无 CLAUDE.md | 有 CLAUDE.md |
+|------|-------------|--------------|
+| 新对话开始 | Claude 从零开始，不记得任何信息 | Claude 自动检索记忆，说"正在回忆..." |
+| 查找文件 | Claude 使用 Glob/Grep 逐目录搜索 | Claude 优先调用 Everything，毫秒级响应 |
+| 学习新知识 | 信息随对话结束丢失 | Claude 自动创建实体，持久化存储 |
+| 用户偏好 | 每次都要重新说明 | Claude 记住偏好，主动应用 |
+
+### 4.6 多项目管理
 
 可以为不同项目设置独立的知识图谱存储：
 
