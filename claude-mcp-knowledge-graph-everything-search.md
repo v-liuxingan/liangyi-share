@@ -1,3 +1,8 @@
+---
+title: Claude MCP工具分享：知识图谱与Everything搜索
+description: 让 Claude 拥有"长期记忆"和"极速文件搜索"能力。通过 MCP 工具实现跨会话记忆持久化，利用 Everything 索引实现毫秒级全盘搜索。
+---
+
 # 让 Claude 拥有"长期记忆"和"极速文件搜索"能力
 
 ## 前言

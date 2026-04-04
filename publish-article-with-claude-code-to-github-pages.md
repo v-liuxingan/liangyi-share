@@ -1,3 +1,8 @@
+---
+title: 使用Claude Code自动发布文章到GitHub Pages完整指南
+description: 从仓库初始化到文章发布，每一步都可以通过自然语言指令完成。掌握 Claude Code + GitHub Pages 的自动化写作发布流程。
+---
+
 # 使用 Claude Code 自动发布文章到 GitHub Pages 完整指南
 
 ## 前言

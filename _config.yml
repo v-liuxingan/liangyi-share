@@ -2,10 +2,18 @@ remote_theme: pages-themes/cayman@v0.2.0
 plugins:
 - jekyll-remote-theme
 
-title: liangyi-share
-description: 技术文章分享
+title: 良义的技术分享
+description: 探索技术，记录成长，分享实践中的点滴收获
 show_downloads: false
 
 markdown: kramdown
 kramdown:
   input: GFM
+
+# 作者信息
+author:
+  name: 良义
+  url: https://github.com/liangyian
+
+# 仓库信息
+repository: liangyian/liangyi-share
