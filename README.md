@@ -5,4 +5,4 @@
 ## 文章列表
 
 - [处理超长上下文任务的实践分享](处理超长上下文任务的实践分享.md)
-- [Claude MCP工具分享：知识图谱与Everything搜索](Claude%20MCP工具分享：知识图谱与Everything搜索.md)
+- [Claude MCP工具分享：知识图谱与Everything搜索](claude-mcp-knowledge-graph-everything-search.md)
